@@ -30,4 +30,7 @@ Full design: decisions from the /grill-me session. This file tracks the stages; 
 **Goal**: README, CLAUDE.md (architecture, verified internals, manual checklist), lint clean.
 **Success Criteria**: Lint clean with sentence case; README documents usage, settings and known gaps.
 **Tests**: Manual checklist run end to end.
-**Status**: Not Started
+**Status**: Complete
+
+## Remaining before deleting this file
+Run the in-app manual checklist in CLAUDE.md ("Testing"). Stages 1–4 were verified with lint, build and scratch checks of the matcher and Reading-view DOM wrapping, but not inside Obsidian. Delete this file once that run passes.
