@@ -1,5 +1,5 @@
 import { Extension } from '@codemirror/state';
-import { MarkdownView, Plugin } from 'obsidian';
+import { MarkdownView, Plugin, setIcon, setTooltip } from 'obsidian';
 import { applyBodyClasses, clearBodyClasses } from './dom/bodyClasses';
 import { NoseyEditorConfig, noseyConfig } from './editor/config';
 import { createEditorExtensions } from './editor/maskPlugin';
@@ -12,10 +12,17 @@ export default class NoseyBlockPlugin extends Plugin {
   settings: NoseySettings = { ...DEFAULT_SETTINGS };
   /** Registered once and mutated in place; see applySettings. */
   private readonly editorExtensions: Extension[] = [];
+  /** The main window plus any popouts; each needs its own body classes. */
+  private readonly windows = new Set<Window>();
+  /** Deliberately not saved: every session starts with everything hidden. */
   private revealAll = false;
+  private ribbonIcon: HTMLElement | null = null;
 
   async onload(): Promise<void> {
     await this.loadSettings();
+    // Notes already rendered before the plugin was enabled need re-rendering.
+    const enabledLate = this.app.workspace.layoutReady;
+
     this.addSettingTab(new NoseySettingTab(this.app, this));
 
     this.registerMarkdownPostProcessor(createPostProcessor(() => this.settings));
@@ -23,11 +30,25 @@ export default class NoseyBlockPlugin extends Plugin {
     this.editorExtensions.push(...createEditorExtensions(this.editorConfig()));
     this.registerEditorExtension(this.editorExtensions);
 
-    this.applyBodyClasses();
+    this.ribbonIcon = this.addRibbonIcon('eye-off', 'Reveal hidden text', () => this.toggleRevealAll());
+    this.addCommand({
+      id: 'toggle-reveal-all',
+      name: 'Toggle reveal all',
+      callback: () => this.toggleRevealAll(),
+    });
+
+    this.addWindow(window);
+    this.registerEvent(this.app.workspace.on('window-open', (_workspaceWindow, win) => this.addWindow(win)));
+    this.registerEvent(this.app.workspace.on('window-close', (_workspaceWindow, win) => this.windows.delete(win)));
+    this.app.workspace.onLayoutReady(() => {
+      // Popouts restored with the layout, or open before the plugin was enabled.
+      this.app.workspace.iterateAllLeaves((leaf) => this.addWindow(leaf.view.containerEl.win));
+      if (enabledLate) this.rerenderReadingViews();
+    });
   }
 
   onunload(): void {
-    clearBodyClasses(window);
+    for (const win of this.windows) clearBodyClasses(win);
     // Post-processors are unregistered by now, so this restores the raw delimiters.
     this.rerenderReadingViews();
   }
@@ -37,6 +58,21 @@ export default class NoseyBlockPlugin extends Plugin {
     this.settings = { ...this.settings, ...patch };
     await this.saveData(this.settings);
     this.applySettings(previous);
+  }
+
+  private toggleRevealAll(): void {
+    this.revealAll = !this.revealAll;
+    this.applyBodyClasses();
+    if (!this.revealAll) {
+      // Turning reveal-all off is the panic button: re-hide spans revealed one by one too.
+      for (const win of this.windows) {
+        win.document.querySelectorAll('.nosey-span.is-revealed').forEach((span) => span.removeClass('is-revealed'));
+      }
+    }
+    if (this.ribbonIcon) {
+      setIcon(this.ribbonIcon, this.revealAll ? 'eye' : 'eye-off');
+      setTooltip(this.ribbonIcon, this.revealAll ? 'Hide revealed text' : 'Reveal hidden text');
+    }
   }
 
   private applySettings(previous: NoseySettings): void {
@@ -63,8 +99,17 @@ export default class NoseyBlockPlugin extends Plugin {
     });
   }
 
+  private addWindow(win: Window): void {
+    this.windows.add(win);
+    this.applyBodyClassesTo(win);
+  }
+
   private applyBodyClasses(): void {
-    applyBodyClasses(window, {
+    for (const win of this.windows) this.applyBodyClassesTo(win);
+  }
+
+  private applyBodyClassesTo(win: Window): void {
+    applyBodyClasses(win, {
       method: this.settings.method,
       revealAll: this.revealAll,
       revealOnHover: this.settings.revealOnHover,

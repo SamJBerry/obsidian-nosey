@@ -24,7 +24,7 @@ Full design: decisions from the /grill-me session. This file tracks the stages; 
 **Goal**: Toggle reveal all (command + ribbon), settings apply to open views, popout windows, clean unload.
 **Success Criteria**: Starts hidden after reload; ribbon icon tracks state; turning reveal-all off re-hides individual reveals; settings apply without reopening notes; popouts behave the same; disabling the plugin restores raw `||`.
 **Tests**: Manual checklist.
-**Status**: Not Started
+**Status**: Complete (lint/build verified; in-app checks pending)
 
 ## Stage 5: Docs and submission readiness
 **Goal**: README, CLAUDE.md (architecture, verified internals, manual checklist), lint clean.
