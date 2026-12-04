@@ -77,7 +77,7 @@ There are no automated tests, by decision. Run this checklist in a test vault (s
 - [ ] Live Preview hides the delimiters and masks the content; Source keeps the delimiters and masks the content (Source toggle on)
 - [ ] Cursor next to or inside a span, a selection over it, Cmd+A and multiple cursors reveal it raw, but only while the editor is focused
 - [ ] Opening a note with a span on line 1 shows it masked
-- [ ] **Clicking masked text places the cursor and reveals the span** (decides whether the fallback guard is needed)
+- [ ] **Clicking masked text places the cursor and reveals the span** (works without the fallback guard as of v1; if this fails after an Obsidian update, see "Fallback if editor clicks regress")
 - [ ] Clicking a masked link reveals it and doesn't navigate; Cmd-hover on it shows no page preview
 - [ ] Nothing is masked in fenced code, indented code, inline code, `$…$` or `$$…$$`
 - [ ] `||||` and spans that would cross a line are left alone
