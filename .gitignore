@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+
+# Build output (its files are attached to GitHub releases, not committed)
+build/
+*.map
+*.tsbuildinfo
+
+# Logs
+npm-debug.log*
+*.log
+
+# Environment / secrets
+.env
+.env.*
+
+# Obsidian plugin settings written by a test vault
+data.json
+
+# Claude Code personal settings
+.claude/settings.local.json
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db

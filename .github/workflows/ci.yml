@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      # The same checks the community plugin review runs
+      - run: npm run lint
+
+      # Typechecks, then bundles into build/
+      - run: npm run build
+
+      # build/ is a complete plugin folder: unzip into .obsidian/plugins/nosey-block/
+      - uses: actions/upload-artifact@v7
+        with:
+          name: nosey-block-${{ github.sha }}
+          path: build/
+          if-no-files-found: error
