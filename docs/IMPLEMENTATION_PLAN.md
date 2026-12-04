@@ -18,7 +18,7 @@ Full design: decisions from the /grill-me session. This file tracks the stages; 
 **Goal**: Post-processor wraps spans (including across formatting/links) and click-to-toggle.
 **Success Criteria**: Spans across bold/links hidden; hidden link reveals on first click, opens on second; middle-click and hover preview blocked while hidden; `<br>` cut; code/math/tables untouched; embeds, hover preview, Canvas, PDF export masked.
 **Tests**: Manual checklist.
-**Status**: Not Started
+**Status**: Complete (lint/build and DOM wrapping sanity-checked in jsdom; in-app checks pending)
 
 ## Stage 4: Reveal-all, live settings, popouts, unload
 **Goal**: Toggle reveal all (command + ribbon), settings apply to open views, popout windows, clean unload.

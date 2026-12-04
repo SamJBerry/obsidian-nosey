@@ -1,9 +1,10 @@
 import { Extension } from '@codemirror/state';
-import { Plugin } from 'obsidian';
+import { MarkdownView, Plugin } from 'obsidian';
 import { applyBodyClasses, clearBodyClasses } from './dom/bodyClasses';
 import { NoseyEditorConfig, noseyConfig } from './editor/config';
 import { createEditorExtensions } from './editor/maskPlugin';
 import { isValidDelimiter } from './matcher';
+import { createPostProcessor } from './reading/postProcessor';
 import { NoseySettingTab } from './settings';
 import { DEFAULT_SETTINGS, MASK_METHOD_LABELS, NoseySettings } from './types';
 
@@ -17,6 +18,8 @@ export default class NoseyBlockPlugin extends Plugin {
     await this.loadSettings();
     this.addSettingTab(new NoseySettingTab(this.app, this));
 
+    this.registerMarkdownPostProcessor(createPostProcessor(() => this.settings));
+
     this.editorExtensions.push(...createEditorExtensions(this.editorConfig()));
     this.registerEditorExtension(this.editorExtensions);
 
@@ -25,6 +28,8 @@ export default class NoseyBlockPlugin extends Plugin {
 
   onunload(): void {
     clearBodyClasses(window);
+    // Post-processors are unregistered by now, so this restores the raw delimiters.
+    this.rerenderReadingViews();
   }
 
   async updateSettings(patch: Partial<NoseySettings>): Promise<void> {
@@ -38,16 +43,24 @@ export default class NoseyBlockPlugin extends Plugin {
     this.applyBodyClasses();
 
     const now = this.settings;
-    if (
-      now.openDelimiter !== previous.openDelimiter ||
-      now.closeDelimiter !== previous.closeDelimiter ||
-      now.livePreview !== previous.livePreview ||
-      now.sourceMode !== previous.sourceMode
-    ) {
+    const delimitersChanged =
+      now.openDelimiter !== previous.openDelimiter || now.closeDelimiter !== previous.closeDelimiter;
+
+    if (delimitersChanged || now.livePreview !== previous.livePreview || now.sourceMode !== previous.sourceMode) {
       // Obsidian re-reads the registered extension array on updateOptions().
       this.editorExtensions[0] = noseyConfig.of(this.editorConfig());
       this.app.workspace.updateOptions();
     }
+    if (delimitersChanged || now.readingView !== previous.readingView) {
+      this.rerenderReadingViews();
+    }
+  }
+
+  /** Re-runs post-processors in every open note (rendered tabs and Live Preview widgets). */
+  private rerenderReadingViews(): void {
+    this.app.workspace.iterateAllLeaves((leaf) => {
+      if (leaf.view instanceof MarkdownView) leaf.view.previewMode.rerender(true);
+    });
   }
 
   private applyBodyClasses(): void {
