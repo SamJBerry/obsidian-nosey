@@ -1,1 +1,80 @@
-/* Nosey Block: masking styles are added with the editor and Reading view support. */
+/*
+ * Nosey Block masks text purely with CSS, keyed off classes on <body>:
+ *   nosey-method-{blur|bar|mask}  which masking style is active
+ *   nosey-reveal-all              "Toggle reveal all" is on: nothing is masked
+ *   nosey-hover-reveal            hovering a span shows it (pointer devices only)
+ *
+ * Hidden spans:
+ *   .nosey-span     Reading view (and anything rendered like it); .is-revealed after a click
+ *   .nosey-cm-span  Live Preview / Source editor; only present while masked
+ *
+ * Every masking rule below uses the same "is masked" selector:
+ *   body:not(.nosey-reveal-all) :is(.nosey-span:not(.is-revealed), .nosey-cm-span):not(body.nosey-hover-reveal :hover)
+ */
+
+/* ---------- Blur ---------- */
+
+body.nosey-method-blur:not(.nosey-reveal-all)
+  :is(.nosey-span:not(.is-revealed), .nosey-cm-span):not(body.nosey-hover-reveal :hover) {
+  filter: blur(0.3em);
+}
+
+/* ---------- Password dots ---------- */
+
+body.nosey-method-mask:not(.nosey-reveal-all)
+  :is(.nosey-span:not(.is-revealed), .nosey-cm-span):not(body.nosey-hover-reveal :hover) {
+  -webkit-text-security: disc;
+}
+
+/* ---------- Redaction bar ---------- */
+
+/* Text, background and decorations all become the text colour, so the span is
+   a solid bar. Links, tags, highlights and inline code inside it are covered
+   too; !important wins over theme colours, since a leak defeats the purpose. */
+body.nosey-method-bar:not(.nosey-reveal-all)
+  :is(.nosey-span:not(.is-revealed), .nosey-cm-span):not(body.nosey-hover-reveal :hover),
+body.nosey-method-bar:not(.nosey-reveal-all)
+  :is(.nosey-span:not(.is-revealed), .nosey-cm-span):not(body.nosey-hover-reveal :hover) * {
+  color: var(--text-normal) !important;
+  -webkit-text-fill-color: var(--text-normal) !important;
+  background-color: var(--text-normal) !important;
+  border-color: var(--text-normal) !important;
+  text-decoration-color: var(--text-normal) !important;
+  text-shadow: none !important;
+}
+
+/* Text masking can't cover images or rendered math, so hide them in place. */
+body:is(.nosey-method-bar, .nosey-method-mask):not(.nosey-reveal-all)
+  :is(.nosey-span:not(.is-revealed), .nosey-cm-span):not(body.nosey-hover-reveal :hover)
+  :is(img, svg, video, iframe, mjx-container, .math, .internal-embed, input) {
+  visibility: hidden;
+}
+
+/* ---------- Shape and interaction ---------- */
+
+.nosey-span,
+.nosey-cm-span {
+  border-radius: var(--radius-s);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* Reading view: the span toggles on click. iOS only fires click on elements
+   with a pointer cursor. */
+.nosey-span {
+  cursor: pointer;
+}
+
+/* While masked, links and tags inside a span can't be clicked, middle-clicked
+   or hover-previewed: the click lands on the span and reveals it instead. */
+body:not(.nosey-reveal-all) .nosey-span:not(.is-revealed) * {
+  pointer-events: none;
+}
+
+/* Editor: masked text ignores the pointer, so a click falls through to the line,
+   CodeMirror places the cursor there and the span reveals for editing. With
+   hover-reveal on it must receive the pointer to detect :hover. */
+body:not(.nosey-reveal-all):not(.nosey-hover-reveal) .nosey-cm-span,
+body:not(.nosey-reveal-all):not(.nosey-hover-reveal) .nosey-cm-span * {
+  pointer-events: none;
+}

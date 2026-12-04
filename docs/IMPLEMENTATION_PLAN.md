@@ -12,7 +12,7 @@ Full design: decisions from the /grill-me session. This file tracks the stages; 
 **Goal**: Shared `||…||` matcher; CM6 extension masks spans in Live Preview/Source; masking styles.
 **Success Criteria**: Live Preview hides delimiters, Source shows them; cursor/selection/Cmd+A reveal only while focused; code and math untouched; `||||` and cross-line spans ignored; method changes apply instantly; clicking masked text reveals it (decides whether the capture-phase fallback guard is needed).
 **Tests**: Manual checklist.
-**Status**: Not Started
+**Status**: Complete (lint/build and matcher sanity-checked; in-app checks pending, including click-to-cursor)
 
 ## Stage 3: Reading view
 **Goal**: Post-processor wraps spans (including across formatting/links) and click-to-toggle.
