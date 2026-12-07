@@ -1,6 +1,6 @@
 {
   "name": "obsidian-nosey-block",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Obsidian plugin that hides text wrapped in ||delimiters|| from onlookers and screen shares",
   "main": "build/main.js",
   "scripts": {

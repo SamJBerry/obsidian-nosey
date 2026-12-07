@@ -1,7 +1,7 @@
 {
   "id": "nosey-block",
   "name": "Nosey Block",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "minAppVersion": "1.5.0",
   "description": "Hide text wrapped in ||delimiters|| from onlookers and screen shares by blurring, redacting or masking it.",
   "author": "Sam Berry",
